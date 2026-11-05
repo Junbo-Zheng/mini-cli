@@ -208,10 +208,17 @@ void cli_port_raw_mode(void);         /* no-op on raw UART */
 void cli_port_restore_mode(void);
 ```
 
-[`src/cli_port_linux.c`](src/cli_port_linux.c) is a complete termios-based
-reference. [`src/cli_port_rtos.c`](src/cli_port_rtos.c) is a ready-to-fill
+[`ports/cli_port_linux.c`](ports/cli_port_linux.c) is a complete termios-based
+reference. [`ports/cli_port_rtos.c`](ports/cli_port_rtos.c) is a ready-to-fill
 stub for RTOS integration — wire it to your UART driver and set
 `CONFIG_CLI_PLATFORM_RTOS=y`.
+
+For Arduino, copy [`ports/cli_port_arduino.cpp`](ports/cli_port_arduino.cpp)
+into your sketch and add `src/` to the include path — it routes the port
+layer to the board's `Serial` object. The `library.properties` manifest makes
+OpenCli consumable as an Arduino library; `src/` holds only the portable
+core (the reference ports sit in `ports/` and the POSIX-only networking
+sources in `ipc/`), so a sketch that provides just the port links cleanly.
 
 > [!TIP]
 > Because the core uses only static storage and the six port calls, it

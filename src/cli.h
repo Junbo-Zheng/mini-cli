@@ -28,7 +28,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+/* Kconfig builds generate cli_config.h; other environments (e.g. Arduino)
+ * fall back to the #ifndef defaults below. */
+#if __has_include("cli_config.h")
 #include "cli_config.h"
+#endif
 
 #ifdef __cplusplus
 extern "C" {

@@ -24,7 +24,7 @@ if(CONFIG_CLI_BUILD_EXAMPLES)
         find_program(EXPECT_BIN expect)
         if(EXPECT_BIN)
             add_test(NAME cli_test
-                     COMMAND ${EXPECT_BIN} ${CMAKE_SOURCE_DIR}/tests/test_cli.exp
+                     COMMAND ${EXPECT_BIN} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.exp
                              $<TARGET_FILE:cli>)
         endif()
     endif()

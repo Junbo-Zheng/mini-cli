@@ -3,22 +3,29 @@
 
 # CLI core static library
 
-set(CLI_LIB_SRCS cli.c ${CLI_PORT_SRC_FILE})
+# Reference port implementations live in ../ports/ — pick one via
+# CONFIG_CLI_PLATFORM_*; they are outside src/ so Arduino (which compiles
+# all of src/) does not pick them up alongside a user-provided port.
+# CMAKE_CURRENT_SOURCE_DIR (not PROJECT_SOURCE_DIR) so add_subdirectory()
+# consumers resolve the sibling dirs inside OpenCli itself.
+set(CLI_LIB_SRCS cli.c ${CMAKE_CURRENT_SOURCE_DIR}/../ports/${CLI_PORT_SRC_FILE})
 
-# Networking: transport + server + client
+# Networking: transport + server + client (POSIX-only, live in ipc/ so
+# build systems that glob src/ -- e.g. the Arduino library layout -- never
+# pick them up; no per-file platform guards needed)
 if(CONFIG_CLI_NET_ENABLE)
     if(CONFIG_CLI_NET_TRANSPORT_UNIX)
-        list(APPEND CLI_LIB_SRCS cli_transport_unix.c)
+        list(APPEND CLI_LIB_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/../ipc/cli_transport_unix.c)
     elseif(CONFIG_CLI_NET_TRANSPORT_MQ)
-        list(APPEND CLI_LIB_SRCS cli_transport_mq.c)
+        list(APPEND CLI_LIB_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/../ipc/cli_transport_mq.c)
     endif()
 
     if(CONFIG_CLI_NET_SERVER)
-        list(APPEND CLI_LIB_SRCS cli_server.c)
+        list(APPEND CLI_LIB_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/../ipc/cli_server.c)
     endif()
 
     if(CONFIG_CLI_NET_CLIENT)
-        list(APPEND CLI_LIB_SRCS cli_client.c)
+        list(APPEND CLI_LIB_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/../ipc/cli_client.c)
     endif()
 endif()
 
